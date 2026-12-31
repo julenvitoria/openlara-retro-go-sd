@@ -212,6 +212,13 @@ static bool flash_load_cb(const char *path, void *vctx)
     if (!buf || size == 0)
         return false;
 
+#ifndef HOST_BUILD
+    /* The firmware programs the flash behind the data cache: lines read from
+     * this address before the write are stale (a level with the header of
+     * another file crashes). The flash is read only, nothing can be lost. */
+    SCB_InvalidateDCache_by_Addr((void *)buf, (int32_t)((size + 31u) & ~31u));
+#endif
+
     printf("openlara: %s → flash @ %p (%lu)\n", path, (void *)buf, (unsigned long)size);
     ctx->buf = buf;
     ctx->size = size;
