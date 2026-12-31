@@ -23,6 +23,7 @@ extern "C" {
 
 /* OpenLara fixed engine (ol/ → third_party/.../fixed; avoids #include "common.h" clash). */
 #include "ol/game.h"
+#include "bench.h"
 
 #define APP_ID       14 /* APPID_HOMEBREW */
 #define FPS          30
@@ -145,6 +146,7 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
     options[0] = (odroid_dialog_choice_t)ODROID_DIALOG_CHOICE_LAST;
     audio_start_playing(AUDIO_LENGTH);
 
+    bench_init();
     if (try_boot_game()) {
         gnw_set_game_ready(true);
         printf("openlara: gameInit OK\n");
@@ -167,6 +169,7 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
 
         if (gnw_game_ready()) {
             gnw_input_update();
+            bench_input();
             frame_acc++;
             gnw_os_tick(1000u / (uint32_t)FPS);
             int32 delta = 1;
@@ -174,9 +177,13 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
                 delta = frame_acc - last_frame;
                 last_frame = frame_acc;
             }
+            bench_mark();
             gameUpdate(delta);
-            if (draw_frame)
+            bench_update_done();
+            if (draw_frame) {
                 gameRender();
+                bench_render_done();
+            }
 
             /*
              * FPS over the last FPS loop ticks. The main loop is paced by
@@ -207,5 +214,6 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
                 memset(buf, 0, len * sizeof(int16_t));
         }
         common_emu_sound_sync(false);
+        bench_tick();
     }
 }

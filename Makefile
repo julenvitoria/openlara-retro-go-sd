@@ -60,7 +60,13 @@ CORE_C_DEFS := \
 -DPROJECT_KIND_HOMEBREW=1 \
 -D__GNW__=1
 
+# Speed test build: make BENCH=1 BUILD_DIR=build/bench
+ifeq ($(BENCH),1)
+CORE_C_DEFS += -DGNW_BENCH=1
+PACKED_BIN := OpenLara_bench.bin
+else
 PACKED_BIN := OpenLara.bin
+endif
 HB_NAME    := OpenLara
 COVER_JPG  := $(BUILD_DIR)/cover.jpg
 COVER_WIDTH  ?= 128
