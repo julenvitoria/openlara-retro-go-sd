@@ -183,7 +183,7 @@ project.
 
 ## Notes / next milestones
 
-- Saves / settings not wired yet.
+- One saved game (``OPENLARA.SAV``) and the options (``OPENLARA.CFG``), next to the levels.
 - Render is still GBA MODE4 240×160, stretched to the LCD; switching to the
   DOS MODE13 rasterizer (native 320×240) is the real resolution upgrade.
 - Retail `.PSX` levels are not supported by the fixed engine (no `fmt/psx.h`);
