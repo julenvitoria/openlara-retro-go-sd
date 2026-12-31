@@ -24,7 +24,8 @@ played from start to end on the console yet.
 
 - The passport of the inventory ring (TIME) saves and loads **one** game. The
   file is `OPENLARA.SAV`, next to the levels; the options are in `OPENLARA.CFG`.
-  - To save: TIME, Down, B on the passport and B on *Save Game*.
+  - To save: TIME, Down, B on the passport and B on *Save Game*. A
+    message says if the game was saved or not.
   - To load: TIME, Down, B on the passport, Left and B on *Current Position*, the
     last line of the list. From the title, B on the passport and B.
 - Save, save and quit and power off of the Retro-Go menu keep the game too.
