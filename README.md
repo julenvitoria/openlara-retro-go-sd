@@ -4,9 +4,43 @@ GWHB homebrew port of [XProger/OpenLara](https://github.com/XProger/OpenLara)
 **fixed-point** engine + GBA MODE4 software rasterizer (C path, no GBA ASM)
 for the STM32H7B0 Game & Watch with [Retro-Go SD](https://github.com/sylverb/game-and-watch-retro-go-sd).
 
-Milestone 1: builds `OpenLara.bin`, boots on device, soft-rasters 240×160 and
-stretches to the 320×240 LCD (native 320×240 render is next). With `TITLE.PKD` on the SD card it runs `gameInit`; without
-it, shows a short “put PKD here” screen.
+*[En español](README.es.md)*
+
+This is a fork of [sylverb/openlara-retro-go-sd](https://github.com/sylverb/openlara-retro-go-sd).
+It plays Tomb Raider 1 from **your own copy of the game**: no game data is
+included here or in the releases. It is an early test version, no level has been
+played from start to end on the console yet.
+
+## Install
+
+1. Copy `OpenLara.bin` from the releases to `/homebrews/` on the SD card.
+2. Prepare the levels from your own PC version of the game, see
+   [below](#converting-your-own-psxphd-later), and copy them to
+   `/homebrews/openlara/`.
+3. Start OpenLara from the homebrew list. Retro-Go SD 2.0.0 or newer is
+   recommended.
+
+## Saving
+
+- The passport of the inventory ring (TIME) saves and loads **one** game. The
+  file is `OPENLARA.SAV`, next to the levels; the options are in `OPENLARA.CFG`.
+- Save, save and quit and power off of the Retro-Go menu keep the game too.
+- Saved games can stop working from one version to the next. They are refused
+  then, not damaged.
+
+## What this fork changes
+
+- Larson, the cowboy, the skater, Mr. T and the hand of Midas do not crash the
+  game any more, and enemies do not stay frozen.
+- Rooms that change, blocks, lava, boulders, spikes, swords, presses, flames,
+  bridges, the boat, the cabin, the eggs, the giant and Natla work.
+- Saving and loading, which were missing on the console.
+- Changing level does not crash, and a long game does not fill the external
+  flash.
+- New buttons, everything can be done on both models.
+
+Still missing: enemies that burst in pieces, native 320x240 and several saved
+games.
 
 ## Requirements
 
@@ -23,7 +57,8 @@ git submodule update --init --recursive
 ./scripts/fetch_openlara.sh
 ```
 
-Uses [sylverb/OpenLara](https://github.com/sylverb/OpenLara) branch `gnw`.
+Uses [julenvitoria/OpenLara](https://github.com/julenvitoria/OpenLara), a fork of
+[sylverb/OpenLara](https://github.com/sylverb/OpenLara), branch `gnw`.
 GNW / host changes are committed on that branch (see `patches/` for the
 historical diffs used during the port).
 
@@ -172,7 +207,7 @@ Without `TRACKS.AD4` the game still runs; only music is silent.
 Makefile                 Homebrew pack → OpenLara.bin
 src/platform/gnw/        OS, present, input, sound, app_main
 src/platform/gnw/ol →    symlink to third_party/OpenLara/src/fixed
-third_party/OpenLara/    submodule: sylverb/OpenLara @ gnw
+third_party/OpenLara/    submodule: julenvitoria/OpenLara @ gnw
 patches/                 historical GNW diffs (applied on the submodule branch)
 sdk/                     Retro-Go SD core SDK (ABI bridge)
 scripts/fetch_openlara.sh  submodule init helper
@@ -196,3 +231,10 @@ Port glue in this repo is MIT (see `LICENSE`). OpenLara remains
 BSD-2-Clause (see `third_party/OpenLara/LICENSE`). Vendored SDK headers keep
 their upstream licenses. You need legally obtained Tomb Raider level data
 (PKD); this repo does not ship game assets.
+
+## Credits
+
+- [XProger](https://github.com/XProger/OpenLara): OpenLara, the engine.
+- [sylverb](https://github.com/sylverb): Retro-Go SD and this port to the Game & Watch.
+- julenvitoria: the changes of this fork.
+- Tomb Raider belongs to its owners. This project is not related to them.
