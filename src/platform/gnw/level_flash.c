@@ -20,6 +20,7 @@
 #define SLOT_ALIGN  0x40000u  /* biggest erase block of the known chips */
 #define SLOT_SIZE   (13u * SLOT_ALIGN) /* the biggest level has 3.2 MB */
 #define DATA_OFFSET 4096u
+#define CHECK_SIZE  0x10000u  /* between two refreshes of the watchdog */
 #define SLOT_MAGIC  0x31564C4Fu /* "OLV1" */
 
 /* Written after the data: a level cut by a power off has no header. */
@@ -102,8 +103,16 @@ static bool slot_is(const SlotHeader *want)
         h.size != want->size || h.mtime != want->mtime)
         return false;
     INVALIDATE(s_slot + DATA_OFFSET, h.size);
+
+    /* reading 3 MB of flash can take most of the time of the watchdog */
+    uint32_t hash = 2166136261u;
+    for (uint32_t done = 0; done < h.size; done += CHECK_SIZE) {
+        uint32_t len = h.size - done;
+        wdog_refresh();
+        hash = hash_data(hash, s_slot + DATA_OFFSET + done, len < CHECK_SIZE ? len : CHECK_SIZE);
+    }
     wdog_refresh();
-    return hash_data(2166136261u, s_slot + DATA_OFFSET, h.size) == h.data_hash;
+    return hash == h.data_hash;
 }
 
 static bool get_slot(const FirmwareAbi *abi)

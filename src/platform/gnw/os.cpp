@@ -217,7 +217,12 @@ static bool title_scr_load_cb(const char *path, void *vctx)
     if (!f)
         return false;
     wdog_refresh();
-    ok = fread(ram, 1, size, f) == size;
+    ok = true;
+    for (uint32_t done = 0; ok && done < size; done += 4096u) {
+        uint32_t len = size - done < 4096u ? size - done : 4096u;
+        ok = fread(ram + done, 1, len, f) == len;
+        wdog_refresh();
+    }
     fclose(f);
     return ok;
 }
@@ -316,6 +321,7 @@ const void *osLoadLevel(LevelID id)
     s_level_blob_size = size;
     s_level_blob_id = id;
     (void)s_level_blob_size;
+    wdog_refresh();
     return s_level_blob;
 }
 

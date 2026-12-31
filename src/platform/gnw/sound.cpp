@@ -148,7 +148,7 @@ static FILE *s_tracks_fp;
 #define CALC_INC (((SND_SAMPLE_FREQ << SND_FIXED_SHIFT) / SND_OUTPUT_FREQ) * pitch >> SND_PITCH_SHIFT)
 
 void sndInit() {}
-void sndInitSamples() {}
+void sndInitSamples() { wdog_refresh(); } /* the level has just been prepared */
 void sndFreeSamples() {}
 
 void *sndPlaySample(int32 index, int32 volume, int32 pitch, int32 mode)
