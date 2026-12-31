@@ -142,21 +142,25 @@ python3 scripts/phd_to_pkd.py /path/to/TR1_PC -o sd_assets/openlara
 ```
 
 Then copy `sd_assets/openlara/*` to `/homebrews/openlara/` on the SD card.
-### Controls (v1)
+### Controls
 
 | G&W | OpenLara |
 |-----|----------|
 | D-pad | Move |
-| A | **Action** (switches, grab, push/pull) / confirm |
-| B | Jump |
-| GAME (Y) | **Walk** (hold while moving; also passport Select) |
-| VOLUME + A | Weapon draw / holster |
-| VOLUME + B | Look up/down (swim dive aid) |
-| VOLUME + GAME | Look (camera) |
-| TIME (X) | Inventory |
-| MENU | Retro-Go pause (not bound in-game) |
+| B | **Action** (shoot, grab, switches, push/pull) / confirm |
+| A | Jump, swim / cancel |
+| GAME | Walk (hold) |
+| GAME + B | Draw / holster weapon |
+| GAME + A | Roll |
+| GAME + TIME | Look around (hold, with the D-pad) |
+| TIME | Inventory ring (the passport saves, loads and exits to the title) |
+| START (Zelda) | Draw / holster weapon |
+| SELECT (Zelda) | Walk (hold) |
+| PAUSE/SET | Retro-Go menu |
 
-To push a block: face it, hold **A** (Action) and press into it. Holster weapons first (**VOLUME+A**) if Lara has pistols out — Action then shoots instead.
+Hold GAME first and then press A or B. Everything can be done on the Mario model, START and SELECT are shortcuts of the Zelda one.
+
+To push a block: face it, hold **B** and press into it. Holster weapons first if Lara has pistols out, Action shoots instead.
 
 Copy `TITLE.SCR` (38 KiB) next to the PKDs for the title background, and
 `TRACKS.AD4` for music (both from OpenLara GBA `data/`).

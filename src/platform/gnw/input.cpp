@@ -9,22 +9,48 @@ extern "C" {
 #include "ol/common.h"
 
 /*
- * GBA-style OpenLara mapping (lara.h __GNW__ branch):
- *   A       = Action (switches, grab, push/pull)
- *   B       = Jump
- *   L+A     = Weapon draw/holster
- *   L+B     = Look up/down (dive/sidestep aid)
- *   R       = Walk
- *   L+R     = Look
- *   START   = Inventory
+ * G&W buttons → GBA-style virtual keys (see Lara::updateInput, __GNW__ branch):
+ *   IK_A = Action, IK_B = Jump, IK_R = Walk, IK_SELECT = Inventory
+ *   IK_L + IK_A = Weapon, IK_L + IK_B = Roll (Up + Down), IK_L + IK_R = Look
  *
- * G&W physical buttons → those virtual keys. MENU is left for Retro-Go pause
- * (do not bind Walk to MENU — common_emu steals it).
+ *   B            = Action (shoot, grab, switches, push/pull)
+ *   A            = Jump / swim
+ *   GAME         = Walk (hold)
+ *   GAME + B     = Weapon draw/holster
+ *   GAME + A     = Roll
+ *   GAME + TIME  = Look (hold)
+ *   TIME         = Inventory ring
+ *   SELECT       = Walk (Zelda model)
+ *   START        = Weapon draw/holster (Zelda model)
+ *
+ * PAUSE/SET belongs to the firmware (pause menu, and with A/B it saves and
+ * loads the state), nothing is sent to the game while it is held.
+ *
+ * Firmware names: GAME = ODROID_INPUT_START, TIME = ODROID_INPUT_SELECT,
+ * START = ODROID_INPUT_X, SELECT = ODROID_INPUT_Y.
  */
 extern "C" void gnw_input_update(void)
 {
+    /* A or B pressed while GAME is held is a combo until released, whatever
+     * button is released first. If it was already held (Lara hangs from a
+     * ledge) it keeps its own function and GAME is just Walk. */
+    static bool last_a = false, last_b = false;
+    static bool combo_a = false, combo_b = false;
+
     odroid_gamepad_state_t joy;
     odroid_input_read_gamepad(&joy);
+
+    if (joy.values[ODROID_INPUT_VOLUME]) {
+        keys = 0;
+        return;
+    }
+
+    bool a      = joy.values[ODROID_INPUT_A];
+    bool b      = joy.values[ODROID_INPUT_B];
+    bool game   = joy.values[ODROID_INPUT_START];
+    bool time   = joy.values[ODROID_INPUT_SELECT];
+    bool start  = joy.values[ODROID_INPUT_X];
+    bool select = joy.values[ODROID_INPUT_Y];
 
     uint32_t k = 0;
     if (joy.values[ODROID_INPUT_UP])
@@ -35,26 +61,27 @@ extern "C" void gnw_input_update(void)
         k |= IK_DOWN;
     if (joy.values[ODROID_INPUT_LEFT])
         k |= IK_LEFT;
-    if (joy.values[ODROID_INPUT_A])
-        k |= IK_A;
-    if (joy.values[ODROID_INPUT_B])
-        k |= IK_B;
 
-    /* TIME / START / X → inventory */
-    if (joy.values[ODROID_INPUT_START] || joy.values[ODROID_INPUT_X])
-        k |= IK_START;
+    combo_a = a && (combo_a || (game && !last_a));
+    combo_b = b && (combo_b || (game && !last_b));
+    last_a = a;
+    last_b = b;
 
-    /* VOLUME → GBA L (weapon / look modifier) */
-    if (joy.values[ODROID_INPUT_VOLUME])
-        k |= IK_L;
-
-    /*
-     * GAME / SELECT / Y → Walk (GBA R). Also keeps SELECT for passport UI.
-     * Walk must not live on MENU: the firmware pause handler owns that key.
-     */
-    if (joy.values[ODROID_INPUT_SELECT] || joy.values[ODROID_INPUT_Y]) {
-        k |= IK_R;
-        k |= IK_SELECT;
+    if (game && time) {
+        k |= IK_L | IK_R;
+    } else if (start || (game && combo_b)) {
+        k |= IK_L | IK_A;
+    } else if (game && combo_a) {
+        k |= IK_L | IK_B;
+    } else {
+        if (b && !combo_b)
+            k |= IK_A;
+        if (a && !combo_a)
+            k |= IK_B;
+        if (game || select)
+            k |= IK_R;
+        if (time)
+            k |= IK_SELECT;
     }
 
     keys = k;
