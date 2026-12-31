@@ -46,6 +46,9 @@ Pulsa GAME primero y después A o B.
 
 - El pasaporte guarda y carga **una** partida. El archivo es `OPENLARA.SAV`, junto a
   los niveles; las opciones están en `OPENLARA.CFG`.
+  - Guardar: TIME, abajo, B en el pasaporte y B en *Save Game*.
+  - Cargar: TIME, abajo, B en el pasaporte, izquierda y B en *Current Position*, la
+    última línea de la lista. Desde el título, B en el pasaporte y B.
 - Guardar, guardar y salir y apagar, en el menú de Retro-Go, también conservan el juego.
 - Las partidas pueden dejar de valer de una versión a otra. En ese caso el juego no las
   carga, pero no las estropea.
