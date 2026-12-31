@@ -72,6 +72,7 @@ Falta: que los enemigos revienten en trozos, la imagen a 320x240 y tener varias 
 - [XProger](https://github.com/XProger/OpenLara): OpenLara, el motor.
 - [sylverb](https://github.com/sylverb): Retro-Go SD y este port a la Game & Watch.
 - julenvitoria: los cambios de este fork.
+- Carátula: dibujo propio para este proyecto; el título usa la letra Cinzel (SIL OFL).
 - Tomb Raider pertenece a sus dueños. Este proyecto no tiene relación con ellos.
 
 Cómo compilarlo y el resto de detalles, en el [README en inglés](README.md).

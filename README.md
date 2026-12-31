@@ -241,4 +241,5 @@ their upstream licenses. You need legally obtained Tomb Raider level data
 - [XProger](https://github.com/XProger/OpenLara): OpenLara, the engine.
 - [sylverb](https://github.com/sylverb): Retro-Go SD and this port to the Game & Watch.
 - julenvitoria: the changes of this fork.
+- Cover: original drawing for this project; title in the Cinzel font (SIL OFL).
 - Tomb Raider belongs to its owners. This project is not related to them.

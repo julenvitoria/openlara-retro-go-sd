@@ -71,8 +71,8 @@ PACKED_BIN := OpenLara.bin
 endif
 HB_NAME    := OpenLara
 COVER_JPG  := $(BUILD_DIR)/cover.jpg
-# Optional cover of your own (JPEG, up to 186x100 and 10 KiB): make COVER=/path/file.jpg
-COVER ?=
+# JPEG up to 186x100 and 10 KiB. Another one: make COVER=/path/file.jpg, a plain label: make COVER=
+COVER ?= assets/cover.jpg
 COVER_WIDTH  ?= 128
 COVER_HEIGHT ?= 96
 
