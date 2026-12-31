@@ -1,4 +1,4 @@
 [submodule "third_party/OpenLara"]
 	path = third_party/OpenLara
 	url = https://github.com/julenvitoria/OpenLara.git
-	branch = fix/frozen-enemies
+	branch = gnw
