@@ -24,6 +24,7 @@ extern "C" {
 /* OpenLara fixed engine (ol/ → third_party/.../fixed; avoids #include "common.h" clash). */
 #include "ol/game.h"
 #include "bench.h"
+#include "state.h"
 
 #define APP_ID       14 /* APPID_HOMEBREW */
 #define FPS          30
@@ -40,14 +41,12 @@ static int32 s_fps_window_start;
 
 static bool LoadState(const char *savePathName)
 {
-    (void)savePathName;
-    return false;
+    return gnw_load_state(savePathName);
 }
 
 static bool SaveState(const char *savePathName)
 {
-    (void)savePathName;
-    return false;
+    return gnw_save_state(savePathName);
 }
 
 static void *Screenshot(void)
@@ -110,7 +109,7 @@ static bool try_boot_game(void)
 
     (void)gnw_load_tracks(); /* STREAM TRACKS.AD4; optional — SFX still work */
 
-    gLevelID = LVL_TR1_TITLE;
+    gLevelID = gnw_boot_level();
     gameInit();
     return true;
 }
@@ -147,15 +146,14 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
     audio_start_playing(AUDIO_LENGTH);
 
     bench_init();
+    if (load_state)
+        odroid_system_emu_load_state(save_slot); /* applied by the main loop */
     if (try_boot_game()) {
         gnw_set_game_ready(true);
         printf("openlara: gameInit OK\n");
     }
 
-    if (load_state)
-        odroid_system_emu_load_state(save_slot);
-    else
-        lcd_clear_buffers();
+    lcd_clear_buffers();
 
     while (1) {
         wdog_refresh();
@@ -168,6 +166,7 @@ extern "C" void app_main(uint8_t load_state, uint8_t start_paused, int8_t save_s
         s_pad = joystick;
 
         if (gnw_game_ready()) {
+            gnw_apply_state(); /* loaded from the menu, or at power on */
             gnw_input_update();
             bench_input();
             frame_acc++;

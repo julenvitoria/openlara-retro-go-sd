@@ -31,7 +31,8 @@ $(VID)/minimp3.c \
 $(VID)/hw_jpeg_decoder.c \
 $(VID)/hal/stm32h7xx_hal_jpeg.c \
 $(VID)/hal/stm32h7xx_hal_dma2d.c \
-src/platform/gnw/level_flash.c
+src/platform/gnw/level_flash.c \
+src/platform/gnw/save_file.c
 
 CORE_C_INCLUDES := -I$(VID)
 
@@ -103,7 +104,7 @@ $(OL_OBJS): CXXFLAGS += $(OL_INC)
 
 # Host SDL (no device video stack / FMV).
 HOST_BIN := OpenLara_host
-HOST_C_SOURCES := host/fmv_stub.c
+HOST_C_SOURCES := host/fmv_stub.c src/platform/gnw/save_file.c
 HOST_CXX_SOURCES := \
 src/platform/gnw/main.cpp \
 src/platform/gnw/os.cpp \

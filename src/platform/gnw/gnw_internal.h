@@ -29,7 +29,7 @@ bool gnw_foreach_asset_path(const char *name, const char *ext,
 
 /* Play /homebrews/openlara/fmv/<clip>.AVI if present (MJPEG+MP3). No-op if missing. */
 void gnw_play_fmv(const char *clip_name);
-void gnw_play_fmv_for_level(int level_id);
+void gnw_play_fmv_for_level(int level_id, bool skip);
 
 #ifdef __cplusplus
 }

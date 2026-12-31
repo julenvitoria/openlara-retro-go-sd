@@ -8,7 +8,7 @@
  *   [0 .. 64K)   compressed JPEG slot
  *   [64K .. 80K) YCbCr MCU strip for chunked HW decode (~2 MCU rows @ 320 4:2:0)
  * Full-frame YCbCr (~115 KiB) is not kept — strips convert via DMA2D into the
- * LCD back-buffer. After boot FMV, TITLE.SCR (38 KiB) may reuse this block.
+ * LCD back-buffer. TITLE.SCR (38 KiB) uses this block in the title.
  */
 #define VIDEO_JPEG_SLOT_SIZE   (64 * 1024)
 #define VIDEO_YCBCR_STRIP_SIZE (16 * 1024)

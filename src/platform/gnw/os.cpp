@@ -6,6 +6,7 @@ extern "C" {
 #ifdef HOST_BUILD
 #include <stdlib.h>
 #endif
+#include "save_file.h"
 #include "gw_malloc.h"
 #include "rom_manager.h"
 #include "odroid_system.h"
@@ -26,9 +27,10 @@ static uint8_t *s_level_blob;
 static uint32_t s_level_blob_size;
 static LevelID s_level_blob_id = LVL_MAX;
 static uint8_t *s_title_scr;
-static uint32_t s_title_scr_size;
 static uint16_t s_palette_rgb555[256];
 static uint32_t s_tick_ms;
+bool gnw_skip_fmv; /* once */
+LevelID gnw_loading_id = LVL_MAX; /* a video is played before it */
 
 extern "C" bool gnw_game_ready(void)
 {
@@ -56,31 +58,6 @@ int32 osGetSystemTimeMS()
 void gnw_os_tick(uint32_t delta_ms)
 {
     s_tick_ms += delta_ms;
-}
-
-bool osSaveSettings()
-{
-    return false;
-}
-
-bool osLoadSettings()
-{
-    return false;
-}
-
-bool osCheckSave()
-{
-    return false;
-}
-
-bool osSaveGame()
-{
-    return false;
-}
-
-bool osLoadGame()
-{
-    return false;
 }
 
 void osJoyVibrate(int32 index, int32 L, int32 R)
@@ -227,43 +204,22 @@ static bool flash_load_cb(const char *path, void *vctx)
 }
 
 /*
- * TITLE.SCR is only 38 KiB (MODE4 framebuffer). Copy into RAM_EMU once so the
- * single flash-cache slot can hold the multi-hundred-KiB PKD afterwards.
+ * TITLE.SCR (MODE4 framebuffer, 38 KiB) lives in the memory of the videos: none
+ * is played in the title. It is read again from the SD card after a video.
  */
 static bool title_scr_load_cb(const char *path, void *vctx)
 {
-    flash_load_ctx tmp;
-    uint8_t *ram;
-    (void)vctx;
+    const uint32_t size = FRAME_WIDTH * FRAME_HEIGHT;
+    uint8_t *ram = (uint8_t *)vctx;
+    FILE *f = fopen(path, "rb");
+    bool ok;
 
-    if (s_title_scr)
-        return true;
-
-    if (!flash_load_cb(path, &tmp))
+    if (!f)
         return false;
-    if (tmp.size == 0 || tmp.size > (uint32_t)(FRAME_WIDTH * FRAME_HEIGHT))
-        return false;
-
-    ram = (uint8_t *)ram_malloc(tmp.size);
-    if (!ram) {
-#ifndef HOST_BUILD
-        /* Boot FMV keeps ~80 KiB scratch via ram_malloc (no free). TITLE.SCR
-         * is 38 KiB — reuse that block once FMV is done. */
-        if (g_scratch && tmp.size <= VIDEO_SCRATCH_SIZE) {
-            ram = g_scratch;
-            printf("openlara: TITLE.SCR → reuse video scratch\n");
-        } else
-#endif
-        {
-            printf("openlara: TITLE.SCR ram_malloc(%lu) failed\n", (unsigned long)tmp.size);
-            return false;
-        }
-    }
-    memcpy(ram, tmp.buf, tmp.size);
-    s_title_scr = ram;
-    s_title_scr_size = tmp.size;
-    printf("openlara: TITLE.SCR → RAM copy (%lu bytes)\n", (unsigned long)tmp.size);
-    return true;
+    wdog_refresh();
+    ok = fread(ram, 1, size, f) == size;
+    fclose(f);
+    return ok;
 }
 
 #ifndef HOST_BUILD
@@ -309,15 +265,22 @@ static bool load_named_pkd(const char *name, uint8_t **out, uint32_t *out_size)
 
 const void *osLoadScreen(LevelID id)
 {
+    uint8_t *ram;
     (void)id;
 
-    if (!s_title_scr) {
-        if (!gnw_foreach_asset_path("TITLE", "SCR", title_scr_load_cb, NULL)) {
-            printf("openlara: missing TITLE.SCR — title bg will be noise\n");
-            return NULL;
-        }
-    }
-    (void)s_title_scr_size;
+    if (s_title_scr)
+        return s_title_scr;
+
+#ifdef HOST_BUILD
+    static uint8_t host_scr[FRAME_WIDTH * FRAME_HEIGHT];
+    ram = host_scr;
+#else
+    ram = video_scratch_acquire() ? g_scratch : NULL;
+#endif
+    if (ram && gnw_foreach_asset_path("TITLE", "SCR", title_scr_load_cb, ram))
+        s_title_scr = ram;
+    else
+        printf("openlara: missing TITLE.SCR — title bg will be noise\n");
     return s_title_scr;
 }
 
@@ -330,6 +293,9 @@ const void *osLoadLevel(LevelID id)
     if (id < 0 || id >= LVL_MAX)
         return NULL;
 
+    bool skip_fmv = gnw_skip_fmv;
+    gnw_skip_fmv = false;
+
     if (s_level_blob && s_level_blob_id == id)
         return s_level_blob;
 
@@ -337,15 +303,10 @@ const void *osLoadLevel(LevelID id)
     if (!name || !name[0])
         return NULL;
 
-    /*
-     * FMV before TITLE.SCR / PKD. Scratch is ~80 KiB (JPEG + YCbCr strip);
-     * TITLE.SCR (~38 KiB) reuses that block if ram_malloc is tight.
-     */
-    gnw_play_fmv_for_level((int)id);
-
-    /* Copy title screen to RAM before flash cache is reused for the PKD. */
-    if (!s_title_scr)
-        (void)osLoadScreen(LVL_TR1_TITLE);
+    s_title_scr = NULL; /* a video overwrites it */
+    gnw_loading_id = id;
+    gnw_play_fmv_for_level((int)id, skip_fmv);
+    gnw_loading_id = LVL_MAX;
 
     forget_level_blob();
     if (!load_named_pkd(name, &buf, &size))
@@ -356,4 +317,117 @@ const void *osLoadLevel(LevelID id)
     s_level_blob_id = id;
     (void)s_level_blob_size;
     return s_level_blob;
+}
+
+/* ---- Saved games: the passport, the options and the Retro-Go menu ---------- */
+
+#define KIND_SETTINGS (0x100u + SETTINGS_VER)
+#define KIND_GAME     (0x200u + SAVEGAME_VER)
+#define KIND_STATE    (0x300u + SAVEGAME_VER)
+
+struct save_dir_ctx {
+    const char *name;
+    char path[160];
+};
+
+#ifndef HOST_BUILD
+static bool save_dir_cb(const char *path, void *vctx)
+{
+    save_dir_ctx *ctx = (save_dir_ctx *)vctx;
+    const char *slash;
+
+    if (!path_exists(path))
+        return false;
+    slash = strrchr(path, '/');
+    snprintf(ctx->path, sizeof(ctx->path), "%.*s%s",
+             slash ? (int)(slash - path + 1) : 0, path, ctx->name);
+    return true;
+}
+#endif
+
+/* Next to the levels. */
+static bool get_save_path(save_dir_ctx *ctx, const char *name)
+{
+    ctx->name = name;
+#ifdef HOST_BUILD
+    const char *dir = getenv("OPENLARA_SAVES");
+    snprintf(ctx->path, sizeof(ctx->path), "%s/%s", dir ? dir : "./saves", name);
+    return true;
+#else
+    return gnw_foreach_asset_path("TITLE", "PKD", save_dir_cb, ctx);
+#endif
+}
+
+static bool level_is_valid(uint32_t id)
+{
+    const char *name = id < (uint32_t)LVL_MAX ? (const char *)gLevelInfo[id].data : NULL;
+    return name && name[0] && gnw_pkd_exists(name);
+}
+
+bool osSaveSettings()
+{
+    save_dir_ctx ctx;
+    return get_save_path(&ctx, "OPENLARA.CFG") &&
+           save_file_write(ctx.path, KIND_SETTINGS, &gSettings, sizeof(gSettings), NULL, 0);
+}
+
+bool osLoadSettings()
+{
+    save_dir_ctx ctx;
+    return get_save_path(&ctx, "OPENLARA.CFG") &&
+           save_file_check(ctx.path, KIND_SETTINGS) == sizeof(gSettings) &&
+           save_file_read(ctx.path, KIND_SETTINGS, &gSettings, sizeof(gSettings), NULL, 0);
+}
+
+bool osCheckSave()
+{
+    save_dir_ctx ctx;
+    return get_save_path(&ctx, "OPENLARA.SAV") && save_file_check(ctx.path, KIND_GAME) != 0;
+}
+
+bool osSaveGame()
+{
+    save_dir_ctx ctx;
+    return gSaveGame.dataSize <= sizeof(gSaveData) && get_save_path(&ctx, "OPENLARA.SAV") &&
+           save_file_write(ctx.path, KIND_GAME, &gSaveGame, sizeof(gSaveGame),
+                           gSaveData, gSaveGame.dataSize);
+}
+
+static bool read_game(const char *path, uint32_t kind)
+{
+    SaveGame old = gSaveGame;
+
+    /* no video when a saved game starts */
+    gnw_skip_fmv = true;
+
+    if (save_file_read(path, kind, &gSaveGame, sizeof(gSaveGame), gSaveData, sizeof(gSaveData)) &&
+        gSaveGame.dataSize <= sizeof(gSaveData) && level_is_valid(gSaveGame.level))
+        return true;
+
+    gnw_skip_fmv = false;
+    gSaveGame = old;
+    return false;
+}
+
+bool osLoadGame()
+{
+    save_dir_ctx ctx;
+    return get_save_path(&ctx, "OPENLARA.SAV") && read_game(ctx.path, KIND_GAME);
+}
+
+bool gnw_read_state(const char *path)
+{
+    return read_game(path, KIND_STATE);
+}
+
+bool gnw_check_state(const char *path)
+{
+    return save_file_check(path, KIND_STATE) != 0;
+}
+
+bool gnw_write_state(const char *path)
+{
+    return gSaveGame.dataSize <= sizeof(gSaveData) &&
+           save_file_write(path, KIND_STATE, &gSaveGame, sizeof(gSaveGame),
+                           gSaveData, gSaveGame.dataSize);
 }

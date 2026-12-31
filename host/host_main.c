@@ -36,7 +36,8 @@ int main(int argc, char **argv)
     printf("host: PKD data dir: %s (override: OPENLARA_DATA or argv[1])\n",
            data_dir ? data_dir : "./data or .");
 
-    app_main(0, 0, -1);
+    /* as when the console is turned on after a power off */
+    app_main(getenv("OPENLARA_RESUME") ? 1 : 0, 0, -1);
 
     host_platform_shutdown();
     return 0;

@@ -141,7 +141,7 @@ static void fmv_title_boot(void)
     fmv_audio_end();
 }
 
-extern "C" void gnw_play_fmv_for_level(int level_id)
+extern "C" void gnw_play_fmv_for_level(int level_id, bool skip)
 {
     const char *clip;
     LevelID id, prev;
@@ -152,6 +152,8 @@ extern "C" void gnw_play_fmv_for_level(int level_id)
     id = (LevelID)level_id;
     prev = s_fmv_prev_level;
     s_fmv_prev_level = id;
+    if (skip)
+        return;
 
     if (id == LVL_TR1_TITLE) {
         if (prev == LVL_MAX)
