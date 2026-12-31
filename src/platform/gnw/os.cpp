@@ -15,6 +15,7 @@ extern "C" {
 #else
 #include "gw_core_bridge.h"
 #include "video_scratch.h"
+#include "level_flash.h"
 #endif
 }
 
@@ -265,12 +266,37 @@ static bool title_scr_load_cb(const char *path, void *vctx)
     return true;
 }
 
+#ifndef HOST_BUILD
+extern Nav::Cell navCells[MAX_NAV_CELLS];
+
+static bool level_slot_cb(const char *path, void *vctx)
+{
+    flash_load_ctx *ctx = (flash_load_ctx *)vctx;
+
+    if (!path_exists(path))
+        return false;
+
+    /* The cells of the enemies are free between two levels. */
+    uint8_t *work = (uint8_t *)(((uintptr_t)navCells + 31u) & ~(uintptr_t)31u);
+    ctx->buf = (uint8_t *)level_flash_load(path, &ctx->size, work, sizeof(navCells) - 32u);
+    return ctx->buf != NULL;
+}
+#endif
+
 static bool load_named_pkd(const char *name, uint8_t **out, uint32_t *out_size)
 {
     flash_load_ctx ctx = { NULL, 0 };
 
     /* DMA keeps playing the last filled halves during the flash write. */
     gnw_audio_silence_for_load();
+
+#ifndef HOST_BUILD
+    if (gnw_foreach_asset_path(name, "PKD", level_slot_cb, &ctx)) {
+        *out = ctx.buf;
+        *out_size = ctx.size;
+        return true;
+    }
+#endif
 
     if (!gnw_foreach_asset_path(name, "PKD", flash_load_cb, &ctx)) {
         printf("openlara: missing %s.PKD (flash; tried /homebrews/openlara/)\n", name);

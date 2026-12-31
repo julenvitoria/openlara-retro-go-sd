@@ -1,6 +1,7 @@
 /*
- * Speed test (make BENCH=1, never in a release): plays levels 1, 2 and 8A by
- * itself, standing still and then running, and leaves the numbers in gBench
+ * Speed test (make BENCH=1, never in a release): goes through levels 1, 2, 3A,
+ * 8A and 1 again by itself, stands still and then runs in the last ones, with
+ * the memory of the videos taken, and leaves the numbers in gBench
  * for a debugger or an emulator to read. Nothing is written to the card.
  * Included once, by main.cpp, after the engine.
  */
@@ -18,6 +19,9 @@
 static uint32_t DEMCR, DWT_CTRL, DWT_CYCCNT;
 #define HAL_GetTick() ((uint32_t)(clock() / (CLOCKS_PER_SEC / 1000)))
 #else
+extern "C" {
+#include "video_scratch.h"
+}
 #define DEMCR      (*(volatile uint32_t *)0xE000EDFC)
 #define DWT_CTRL   (*(volatile uint32_t *)0xE0001000)
 #define DWT_CYCCNT (*(volatile uint32_t *)0xE0001004)
@@ -49,7 +53,8 @@ volatile struct {
 } gBench;
 }
 
-static const uint8_t k_levels[] = { LVL_TR1_1, LVL_TR1_2, LVL_TR1_8A };
+static const uint8_t k_levels[] = { LVL_TR1_1, LVL_TR1_2, LVL_TR1_3A, LVL_TR1_8A, LVL_TR1_1 };
+static const uint8_t k_measure[] = { 0, 1, 0, 1, 1 }; /* 3 at most, see gBench.phase */
 
 static uint32_t s_ticks, s_start_ms, s_last_ms, s_window_ticks, s_window_draws, s_t0;
 static vec3i s_last_pos;
@@ -59,6 +64,9 @@ static void bench_init(void)
     memset((void *)&gBench, 0, sizeof(gBench));
     gBench.magic = BENCH_MAGIC;
     common_emu_state.pause_after_frames = 0; /* no menu when launched from /CONFIG */
+#ifndef HOST_BUILD
+    video_scratch_acquire();
+#endif
     DEMCR |= 1u << 24;
     DWT_CTRL |= 1;
 }
@@ -100,8 +108,14 @@ static void bench_input(void)
         }
         break;
     case 1:
-        if (++s_ticks > SETTLE_TICKS)
+        if (++s_ticks <= SETTLE_TICKS)
+            break;
+        if (k_measure[gBench.index]) {
             phase_begin(2);
+        } else {
+            gBench.index++;
+            gBench.state = 0;
+        }
         break;
     case 3: {
         uint32_t t = s_ticks % 75;

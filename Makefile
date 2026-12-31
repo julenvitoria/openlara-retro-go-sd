@@ -30,7 +30,8 @@ $(VID)/video_scratch.c \
 $(VID)/minimp3.c \
 $(VID)/hw_jpeg_decoder.c \
 $(VID)/hal/stm32h7xx_hal_jpeg.c \
-$(VID)/hal/stm32h7xx_hal_dma2d.c
+$(VID)/hal/stm32h7xx_hal_dma2d.c \
+src/platform/gnw/level_flash.c
 
 CORE_C_INCLUDES := -I$(VID)
 
