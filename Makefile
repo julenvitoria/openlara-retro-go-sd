@@ -71,6 +71,8 @@ PACKED_BIN := OpenLara.bin
 endif
 HB_NAME    := OpenLara
 COVER_JPG  := $(BUILD_DIR)/cover.jpg
+# Optional cover of your own (JPEG, up to 186x100 and 10 KiB): make COVER=/path/file.jpg
+COVER ?=
 COVER_WIDTH  ?= 128
 COVER_HEIGHT ?= 96
 
@@ -141,6 +143,12 @@ prepare:
 
 cover: $(COVER_JPG)
 
+ifneq ($(strip $(COVER)),)
+.PHONY: $(COVER_JPG)
+$(COVER_JPG): $(COVER)
+	$(V)$(ECHO) [ COVER ] $(COVER)
+	$(V)mkdir -p $(dir $@) && install -m 644 $(COVER) $@
+else
 $(COVER_JPG): $(GEN_COVER)
 	$(V)$(ECHO) [ COVER ] $(COVER_JPG) $(COVER_WIDTH)x$(COVER_HEIGHT)
 	$(V)python3 $(GEN_COVER) \
@@ -148,6 +156,7 @@ $(COVER_JPG): $(GEN_COVER)
 		--title "$(HB_NAME)" \
 		--width $(COVER_WIDTH) \
 		--height $(COVER_HEIGHT)
+endif
 
 pack: prepare $(TARGET_BIN) $(COVER_JPG)
 	$(V)$(ECHO) [ PACK GWHB ] $(PACKED_BIN) version=$(CORE_VERSION)
