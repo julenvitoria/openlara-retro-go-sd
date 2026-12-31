@@ -7,8 +7,9 @@ con el motor [OpenLara](https://github.com/XProger/OpenLara) de XProger. Es un f
 [sylverb/openlara-retro-go-sd](https://github.com/sylverb/openlara-retro-go-sd).
 
 Se juega con **tu propia copia del juego**: ni aquí ni en las versiones publicadas hay
-datos de Tomb Raider. Es una primera versión de prueba: ningún nivel se ha jugado
-todavía entero en la consola.
+datos de Tomb Raider. Es una versión de prueba: todos los niveles se pueden terminar
+(comprobado en un ordenador) y se abren en la consola, pero ninguno se ha jugado allí
+todavía entero.
 
 ## Instalar
 

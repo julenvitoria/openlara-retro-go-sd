@@ -8,8 +8,9 @@ for the STM32H7B0 Game & Watch with [Retro-Go SD](https://github.com/sylverb/gam
 
 This is a fork of [sylverb/openlara-retro-go-sd](https://github.com/sylverb/openlara-retro-go-sd).
 It plays Tomb Raider 1 from **your own copy of the game**: no game data is
-included here or in the releases. It is an early test version, no level has been
-played from start to end on the console yet.
+included here or in the releases. It is a test version: every level can be finished
+(checked on a computer) and opens on the console, but none has been played there from
+start to end yet.
 
 ## Install
 
