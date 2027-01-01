@@ -16,3 +16,5 @@ __pycache__/
 sd_assets/
 # Local PKD/test data (not part of the homebrew binary)
 data/
+# Demos taken out of the original levels
+*.DEM
