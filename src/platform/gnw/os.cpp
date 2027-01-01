@@ -441,9 +441,25 @@ bool osSaveSettings()
 bool osLoadSettings()
 {
     save_dir_ctx ctx;
-    return get_save_path(&ctx, "OPENLARA.CFG") &&
-           save_file_check(ctx.path, KIND_SETTINGS) == sizeof(gSettings) &&
-           save_file_read(ctx.path, KIND_SETTINGS, &gSettings, sizeof(gSettings), NULL, 0);
+    uint32_t size;
+
+    if (!get_save_path(&ctx, "OPENLARA.CFG"))
+        return false;
+    size = save_file_check(ctx.path, KIND_SETTINGS);
+    /* The volumes came later, without them their defaults stay. */
+    if (size != sizeof(gSettings) && size != offsetof(Settings, volume_sfx))
+        return false;
+    if (!save_file_read(ctx.path, KIND_SETTINGS, &gSettings, size, NULL, 0))
+        return false;
+    if (!gSettings.audio_sfx)
+        gSettings.volume_sfx = 0;
+    if (!gSettings.audio_music)
+        gSettings.volume_music = 0;
+    if (gSettings.volume_sfx > SND_VOLUME_MAX)
+        gSettings.volume_sfx = SND_VOLUME_MAX;
+    if (gSettings.volume_music > SND_VOLUME_MAX)
+        gSettings.volume_music = SND_VOLUME_MAX;
+    return true;
 }
 
 /* The first one has the name of the versions with only one saved game. */

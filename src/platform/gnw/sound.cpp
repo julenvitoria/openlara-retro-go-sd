@@ -158,6 +158,8 @@ void *sndPlaySample(int32 index, int32 volume, int32 pitch, int32 mode)
     if (!level.soundData || !level.soundOffsets)
         return NULL;
 
+    volume = (volume * gSettings.volume_sfx + SND_VOLUME_MAX - 1) / SND_VOLUME_MAX;
+
     const uint8 *data = level.soundData + level.soundOffsets[index];
     int32 size = *(int32 *)data;
     data += 4;
@@ -191,8 +193,7 @@ void sndPlayTrack(int32 track)
 {
     TrackInfo info;
 
-    if (!gSettings.audio_music)
-        return;
+    /* with the volume at 0 it goes on in silence, to be there when it is turned up */
     if (track == gCurTrack)
         return;
 
@@ -269,9 +270,15 @@ void sndFill(int8 *buffer)
 {
     bool mix = music.active;
 
-    if (mix)
+    if (mix) {
         music.fill(buffer);
-    else
+        if (gSettings.volume_music < SND_VOLUME_MAX) {
+            for (int32 i = 0; i < SND_SAMPLES; i++) {
+                int32 s = SND_DECODE((uint8)buffer[i]);
+                buffer[i] = (int8)SND_ENCODE(s * gSettings.volume_music / SND_VOLUME_MAX);
+            }
+        }
+    } else
         dmaFill(buffer, (uint8)SND_ENCODE(0), (uint32)(SND_SAMPLES * sizeof(buffer[0])));
 
     int32 ch = channelsCount;
