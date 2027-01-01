@@ -73,12 +73,16 @@ Pulsa GAME primero y después A o B.
 - Los mutantes y los centauros revientan en trozos.
 - Volumen de la música y de los efectos por separado.
 - Las demostraciones grabadas, si nadie toca el título durante un rato.
+- Las voces de los jefes, el sonido de ambiente de los niveles y el de las cuatro
+  escenas, con un guion que los saca de tu propia copia del juego (`music_to_ad4.py`,
+  explicado en el README en inglés). La parte del CD solo se ha probado, por ahora, con
+  un CD inventado.
 
 Falta, comparado con el juego original de PC:
 
-- El sonido de ambiente de los niveles, y las voces y la música de las cuatro escenas.
-- La imagen a 320x240: se puede compilar así (`make HIRES=1`), pero no se ha probado
-  todavía en la consola.
+- La imagen a 320x240: se puede compilar así (`make HIRES=1`). En la consola va de 28 a
+  30 imágenes por segundo en los niveles probados; faltan por probar ahí los vídeos y
+  guardar.
 - Elegir los botones.
 
 ## Créditos

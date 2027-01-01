@@ -51,12 +51,15 @@ start to end yet.
 - Mutants and centaurs burst in pieces.
 - Separate volumes for the music and the effects.
 - The recorded demos, if nobody touches the title for a while.
+- The voices of the bosses, the ambient sound of the levels and the sound of the four
+  cutscenes, with a script that takes them out of your own copy of the game. The part
+  of the CD is only tested with a made-up CD so far.
 
 Still missing, compared with the original PC game:
 
-- The ambient sound of the levels, and the voices and music of the four cutscenes.
-- Native 320x240: there is an option to build it (`make HIRES=1`), not tested on the
-  console yet.
+- Native 320x240: there is an option to build it (`make HIRES=1`). On the console it
+  runs at 28 to 30 frames per second in the levels tried; videos and saving are not
+  tested there yet.
 - Choosing the buttons.
 
 ## Requirements
@@ -199,6 +202,18 @@ The pictures of the credits and the demos are optional, they come from the same 
 python3 scripts/credits_to_scr.py /path/to/TR1_PC/DATA -o sd_assets/openlara
 python3 scripts/phd_to_demo.py /path/to/TR1_PC/DATA sd_assets/openlara
 ```
+
+`TRACKS.AD4` has the music of the demo of OpenLara. The voices of the bosses are in the
+PC levels, and the ambient sound and the sound of the cutscenes are in the audio tracks
+3 to 10 of the PC CD:
+
+```bash
+python3 scripts/music_to_ad4.py sd_assets/openlara/TRACKS.AD4 -o TRACKS.NEW \
+    --data /path/to/TR1_PC/DATA --cd /path/to/game.cue
+```
+
+`--cd` also takes a folder with the tracks in audio files. Any of the two options can be
+left out. Rename the new file to `TRACKS.AD4`.
 
 Then copy `sd_assets/openlara/*` to `/homebrews/openlara/` on the SD card.
 

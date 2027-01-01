@@ -26,7 +26,7 @@ class Reader:
         return count
 
 
-def demo_data(data):
+def demo_range(data):
     f = Reader(data)
     f.skip("<I", 65536)  # tiles
     f.pos += 4
@@ -52,7 +52,16 @@ def demo_data(data):
     f.pos += 32 * 256 + 768
     f.skip("<H", 16)  # camera frames
     size = f.value("<H")
-    return data[f.pos:f.pos + size]
+    return f.pos, f.pos + size
+
+
+def demo_data(data):
+    start, end = demo_range(data)
+    return data[start:end]
+
+
+def demo_end(data):
+    return demo_range(data)[1]
 
 
 def main():
