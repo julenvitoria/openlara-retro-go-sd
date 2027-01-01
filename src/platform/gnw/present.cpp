@@ -35,6 +35,10 @@ extern "C" void gnw_present(void)
     const uint8_t *src = (const uint8_t *)fb;
     int y;
 
+#ifdef GNW_HIRES
+    for (y = 0; y < GW_LCD_WIDTH * GW_LCD_HEIGHT; y++)
+        dst[y] = (pixel_t)s_palette565[src[y]];
+#else
     /*
      * Soft-raster is still 240×160. Fill the 320×240 LCD with uniform scale
      * (cover + crop) so X/Y stay the same ratio — non-uniform stretch made
@@ -62,6 +66,7 @@ extern "C" void gnw_present(void)
             drow[x] = (pixel_t)s_palette565[srow[sx]];
         }
     }
+#endif
 
     common_ingame_overlay();
 }

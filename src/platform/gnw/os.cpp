@@ -205,12 +205,17 @@ static bool flash_load_cb(const char *path, void *vctx)
 
 static uint32_t s_scr_size;
 
+/* The pictures (.SCR) are always of this size, the middle of it is what is seen. */
+#define SCR_WIDTH   240
+#define SCR_HEIGHT  160
+#define SCR_SIZE    (SCR_WIDTH * SCR_HEIGHT)
+
 /*
  * TITLE.SCR (MODE4 framebuffer, 38 KiB) lives in the memory of the videos: none
  * is played in the title. It is read again from the SD card after a video.
  */
 #ifdef HOST_BUILD
-static uint8_t host_scr[512 + FRAME_WIDTH * FRAME_HEIGHT];
+static uint8_t host_scr[80 * 1024]; /* as g_scratch */
 #endif
 
 static bool title_scr_load_cb(const char *path, void *vctx)
@@ -274,6 +279,43 @@ static bool load_named_pkd(const char *name, uint8_t **out, uint32_t *out_size)
     return true;
 }
 
+/* [head] bytes before the pixels, for the palette. */
+static bool load_scr(const char *name, uint8_t *ram, uint32_t head)
+{
+    s_scr_size = head + SCR_SIZE;
+#ifdef GNW_HIRES
+    /* from the end of the memory to the start, the lines are never written over one not used */
+    uint8_t *src = ram + 80 * 1024 - s_scr_size;
+
+    if (!gnw_foreach_asset_path(name, "SCR", title_scr_load_cb, src))
+        return false;
+    memmove(ram, src, head);
+    src += head;
+    ram += head;
+    for (int y = 0; y < FRAME_HEIGHT; y++) {
+        const uint8_t *line = src + y * SCR_HEIGHT / FRAME_HEIGHT * SCR_WIDTH + 13;
+        for (int x = 0; x < FRAME_WIDTH; x++)
+            *ram++ = line[x * SCR_HEIGHT / FRAME_HEIGHT];
+    }
+    return true;
+#else
+    return gnw_foreach_asset_path(name, "SCR", title_scr_load_cb, ram);
+#endif
+}
+
+#ifdef GNW_HIRES
+/* The image under the inventory, no video is played with it open. */
+void *osGetBackground()
+{
+    s_title_scr = NULL;
+#ifdef HOST_BUILD
+    return host_scr;
+#else
+    return video_scratch_acquire() ? g_scratch : NULL;
+#endif
+}
+#endif
+
 const void *osLoadScreen(LevelID id)
 {
     uint8_t *ram;
@@ -287,8 +329,7 @@ const void *osLoadScreen(LevelID id)
 #else
     ram = video_scratch_acquire() ? g_scratch : NULL;
 #endif
-    s_scr_size = FRAME_WIDTH * FRAME_HEIGHT;
-    if (ram && gnw_foreach_asset_path("TITLE", "SCR", title_scr_load_cb, ram))
+    if (ram && load_scr("TITLE", ram, 0))
         s_title_scr = ram;
     else
         printf("openlara: missing TITLE.SCR — title bg will be noise\n");
@@ -306,8 +347,7 @@ const void *osLoadPicture(const char *name)
 #else
     ram = video_scratch_acquire() ? g_scratch : NULL;
 #endif
-    s_scr_size = 512 + FRAME_WIDTH * FRAME_HEIGHT;
-    return ram && gnw_foreach_asset_path(name, "SCR", title_scr_load_cb, ram) ? ram : NULL;
+    return ram && load_scr(name, ram, 512) ? ram : NULL;
 }
 
 const void *osLoadLevel(LevelID id)

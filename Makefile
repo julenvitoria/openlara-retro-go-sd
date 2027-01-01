@@ -62,6 +62,11 @@ CORE_C_DEFS := \
 -DPROJECT_KIND_HOMEBREW=1 \
 -D__GNW__=1
 
+# The 3D in 320x240 and not in 240x160: make HIRES=1 BUILD_DIR=build/hires
+ifeq ($(HIRES),1)
+CORE_C_DEFS += -DGNW_HIRES=1
+endif
+
 # Speed test build: make BENCH=1 BUILD_DIR=build/bench
 ifeq ($(BENCH),1)
 CORE_C_DEFS += -DGNW_BENCH=1
