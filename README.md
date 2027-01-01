@@ -44,8 +44,14 @@ start to end yet.
   flash.
 - New buttons, everything can be done on both models.
 
-Still missing: enemies that burst in pieces, native 320x240 and several saved
-games.
+Still missing, compared with the original PC game:
+
+- Weapons and ammo: Lara starts with every weapon and 15 medipacks, the ammo never
+  runs out, and she does not lose her weapons in Natla's Mines.
+- The ambient sound of the levels, and the voices and music of the four cutscenes.
+- The statistics at the end of each level, and the credits: after the last level
+  the game goes on with the expansion.
+- Enemies that burst in pieces, native 320x240 and several saved games.
 
 ## Requirements
 

@@ -66,7 +66,14 @@ Pulsa GAME primero y después A o B.
 - Cambiar de nivel no cuelga la consola, y una partida larga no llena la memoria externa.
 - Botones nuevos, con todo al alcance en los dos modelos.
 
-Falta: que los enemigos revienten en trozos, la imagen a 320x240 y tener varias partidas.
+Falta, comparado con el juego original de PC:
+
+- Armas y munición: Lara empieza con todas las armas y 15 botiquines, la munición no se
+  gasta nunca y no pierde las armas en las minas de Natla.
+- El sonido de ambiente de los niveles, y las voces y la música de las cuatro escenas.
+- El resumen al acabar cada nivel y los créditos: tras el último nivel, el juego sigue
+  con la expansión.
+- Que los enemigos revienten en trozos, la imagen a 320x240 y tener varias partidas.
 
 ## Créditos
 
