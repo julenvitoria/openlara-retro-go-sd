@@ -6,6 +6,8 @@ bool gnw_check_state(const char *path);
 bool gnw_read_state(const char *path);
 bool gnw_write_state(const char *path);
 
+#define STATE_ENTER 61 /* in the free part of invSlots: 1 reached by playing, 2 chosen in the list */
+
 static char s_state_path[256]; /* state to load, "" if there is none */
 
 /* Between two updates, from the menu of the firmware. It can also be opened
@@ -13,6 +15,7 @@ static char s_state_path[256]; /* state to load, "" if there is none */
 static bool gnw_save_state(const char *path)
 {
     LevelID id = LVL_MAX;
+    uint16 enter = 0; /* the level is not entered yet */
 
     if (!path)
         return false;
@@ -30,8 +33,10 @@ static bool gnw_save_state(const char *path)
             return false;
         gnw_skip_fmv = false;
         return gnw_write_state(path);
-    } else if (gNextLevel != LVL_MAX)
+    } else if (gNextLevel != LVL_MAX) {
         id = gNextLevel;
+        enter = gNextLevelSelect ? 2 : 1;
+    }
     else if (gLevelID == LVL_TR1_TITLE || isCutsceneLevel() || !players[0])
         id = gLevelID;
 
@@ -41,8 +46,8 @@ static bool gnw_save_state(const char *path)
         gSaveGame.version = SAVEGAME_VER;
         gSaveGame.level = id;
         gSaveGame.dataSize = 0;
-        memset(gSaveGame.invSlots, 0, sizeof(gSaveGame.invSlots));
-        memcpy(gSaveGame.invSlots, inventory.counts, sizeof(inventory.counts));
+        inventory.getSlots(gSaveGame.invSlots);
+        gSaveGame.invSlots[STATE_ENTER] = enter;
     }
 
     return gnw_write_state(path);
@@ -83,7 +88,10 @@ static void gnw_apply_state(void)
         gameRestore();
     } else {
         LevelID id = (LevelID)gSaveGame.level;
+        uint16 enter = gSaveGame.invSlots[STATE_ENTER];
         inventory.setSlots(gSaveGame.invSlots);
+        if (enter)
+            inventory.enterLevel(id, enter == 2);
         startLevel(id);
     }
     gnw_skip_fmv = false;
