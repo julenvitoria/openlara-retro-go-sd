@@ -23,12 +23,13 @@ start to end yet.
 
 ## Saving
 
-- The passport of the inventory ring (TIME) saves and loads **one** game. The
-  file is `OPENLARA.SAV`, next to the levels; the options are in `OPENLARA.CFG`.
-  - To save: TIME, Down, B on the passport and B on *Save Game*. A
+- The passport of the inventory ring (TIME) saves and loads **four** games. The
+  files are `OPENLARA.SAV` (the one of the first versions) and `OPENLARA2.SAV` to
+  `OPENLARA4.SAV`, next to the levels; the options are in `OPENLARA.CFG`.
+  - To save: TIME, Down, B on the passport, choose one of the four and B. A
     message says if the game was saved or not.
-  - To load: TIME, Down, B on the passport, Left and B on *Current Position*, the
-    last line of the list. From the title, B on the passport and B.
+  - To load: TIME, Down, B on the passport, Left, choose the game and B. From the
+    title, B on the passport.
 - Save, save and quit and power off of the Retro-Go menu keep the game too.
 - Saved games can stop working from one version to the next. They are refused
   then, not damaged.
@@ -43,15 +44,20 @@ start to end yet.
 - Changing level does not crash, and a long game does not fill the external
   flash.
 - New buttons, everything can be done on both models.
+- Weapons, ammo and medipacks as in the original: Lara starts with the pistols, finds
+  the rest, the ammo runs out and she loses her weapons in Natla's Mines. A level
+  chosen in the list starts with what is usual for it.
+- The statistics at the end of each level, and the credits at the end of the game.
+- Mutants and centaurs burst in pieces.
+- Separate volumes for the music and the effects.
+- The recorded demos, if nobody touches the title for a while.
 
 Still missing, compared with the original PC game:
 
-- Weapons and ammo: Lara starts with every weapon and 15 medipacks, the ammo never
-  runs out, and she does not lose her weapons in Natla's Mines.
 - The ambient sound of the levels, and the voices and music of the four cutscenes.
-- The statistics at the end of each level, and the credits: after the last level
-  the game goes on with the expansion.
-- Enemies that burst in pieces, native 320x240 and several saved games.
+- Native 320x240: there is an option to build it (`make HIRES=1`), not tested on the
+  console yet.
+- Choosing the buttons.
 
 ## Requirements
 
@@ -187,7 +193,15 @@ python3 scripts/phd_to_pkd.py /path/to/TR1_PC -o sd_assets/openlara
 # expects TR1_PC/DATA/TITLE.PHD, LEVEL1.PHD, …
 ```
 
+The pictures of the credits and the demos are optional, they come from the same game:
+
+```bash
+python3 scripts/credits_to_scr.py /path/to/TR1_PC/DATA -o sd_assets/openlara
+python3 scripts/phd_to_demo.py /path/to/TR1_PC/DATA sd_assets/openlara
+```
+
 Then copy `sd_assets/openlara/*` to `/homebrews/openlara/` on the SD card.
+
 ### Controls
 
 | G&W | OpenLara |
@@ -229,9 +243,8 @@ project.
 
 ## Notes / next milestones
 
-- One saved game (``OPENLARA.SAV``) and the options (``OPENLARA.CFG``), next to the levels.
-- Render is still GBA MODE4 240×160, stretched to the LCD; switching to the
-  DOS MODE13 rasterizer (native 320×240) is the real resolution upgrade.
+- Render is GBA MODE4 240×160, stretched to the LCD; `make HIRES=1 BUILD_DIR=build/hires`
+  draws 320×240 with the same rasterizer, its speed on the console is not measured yet.
 - Retail `.PSX` levels are not supported by the fixed engine (no `fmt/psx.h`);
   keep using GBA `.PKD` (from PC `.PHD` via the upstream packer).
 - Hot paths may move to ITCM later; v1 keeps everything in RAM_EMU.

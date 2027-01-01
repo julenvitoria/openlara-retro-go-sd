@@ -45,12 +45,13 @@ Pulsa GAME primero y después A o B.
 
 ## Partidas
 
-- El pasaporte guarda y carga **una** partida. El archivo es `OPENLARA.SAV`, junto a
-  los niveles; las opciones están en `OPENLARA.CFG`.
-  - Guardar: TIME, abajo, B en el pasaporte y B en *Save Game*. Un
+- El pasaporte guarda y carga **cuatro** partidas. Los archivos son `OPENLARA.SAV` (la
+  de las primeras versiones) y de `OPENLARA2.SAV` a `OPENLARA4.SAV`, junto a los
+  niveles; las opciones están en `OPENLARA.CFG`.
+  - Guardar: TIME, abajo, B en el pasaporte, elige una de las cuatro y B. Un
     mensaje dice si se ha guardado o no.
-  - Cargar: TIME, abajo, B en el pasaporte, izquierda y B en *Current Position*, la
-    última línea de la lista. Desde el título, B en el pasaporte y B.
+  - Cargar: TIME, abajo, B en el pasaporte, izquierda, elige la partida y B. Desde el
+    título, B en el pasaporte.
 - Guardar, guardar y salir y apagar, en el menú de Retro-Go, también conservan el juego.
 - Las partidas pueden dejar de valer de una versión a otra. En ese caso el juego no las
   carga, pero no las estropea.
@@ -65,15 +66,20 @@ Pulsa GAME primero y después A o B.
 - Se puede guardar y cargar, que en la consola no estaba hecho.
 - Cambiar de nivel no cuelga la consola, y una partida larga no llena la memoria externa.
 - Botones nuevos, con todo al alcance en los dos modelos.
+- Armas, munición y botiquines como en el original: Lara empieza con las pistolas,
+  encuentra lo demás, la munición se gasta y pierde las armas en las minas de Natla. Un
+  nivel elegido en la lista empieza con lo normal para él.
+- El resumen al acabar cada nivel, y los créditos al terminar el juego.
+- Los mutantes y los centauros revientan en trozos.
+- Volumen de la música y de los efectos por separado.
+- Las demostraciones grabadas, si nadie toca el título durante un rato.
 
 Falta, comparado con el juego original de PC:
 
-- Armas y munición: Lara empieza con todas las armas y 15 botiquines, la munición no se
-  gasta nunca y no pierde las armas en las minas de Natla.
 - El sonido de ambiente de los niveles, y las voces y la música de las cuatro escenas.
-- El resumen al acabar cada nivel y los créditos: tras el último nivel, el juego sigue
-  con la expansión.
-- Que los enemigos revienten en trozos, la imagen a 320x240 y tener varias partidas.
+- La imagen a 320x240: se puede compilar así (`make HIRES=1`), pero no se ha probado
+  todavía en la consola.
+- Elegir los botones.
 
 ## Créditos
 
