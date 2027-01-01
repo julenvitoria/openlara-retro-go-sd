@@ -5,7 +5,8 @@ Convert the credits of Tomb Raider 1 (PC) for the end of the game.
   python3 scripts/credits_to_scr.py /path/to/DATA -o sd_assets/openlara
 
 Reads END.PCX and CRED0..CRED3.PCX (640x480) and writes END.SCR and
-CRED0..CRED3.SCR: a palette of 256 RGB555 colours and 240x160 pixels.
+CRED0..CRED3.SCR: a palette of 256 RGB555 colours and 240x160 pixels. The
+screen shows the 214 in the middle, so the picture goes there.
 Copy them next to TITLE.PKD. Without them the credits are skipped.
 """
 
@@ -18,12 +19,15 @@ from pathlib import Path
 
 NAMES = ("END", "CRED0", "CRED1", "CRED2", "CRED3")
 SIZE = (240, 160)
+VISIBLE = (214, 160)
 
 
 def convert(src: Path, dst: Path) -> None:
     from PIL import Image
 
-    img = Image.open(src).convert("RGB").resize(SIZE, Image.LANCZOS)
+    small = Image.open(src).convert("RGB").resize(VISIBLE, Image.LANCZOS)
+    img = Image.new("RGB", SIZE)
+    img.paste(small, ((SIZE[0] - VISIBLE[0]) // 2, 0))
     img = img.quantize(256, dither=Image.Dither.NONE)
     pal = (img.getpalette() or []) + [0] * 768
     words = [
