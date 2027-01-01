@@ -406,16 +406,27 @@ bool osLoadSettings()
            save_file_read(ctx.path, KIND_SETTINGS, &gSettings, sizeof(gSettings), NULL, 0);
 }
 
+/* The first one has the name of the versions with only one saved game. */
+static const char *const k_save_names[SAVE_SLOTS] = {
+    "OPENLARA.SAV", "OPENLARA2.SAV", "OPENLARA3.SAV", "OPENLARA4.SAV"
+};
+
+/* The levels of the saved games, they are read only once. */
+static SaveInfo s_saves[SAVE_SLOTS];
+static uint8_t s_saves_known;
+
 bool osCheckSave()
 {
-    save_dir_ctx ctx;
-    return get_save_path(&ctx, "OPENLARA.SAV") && save_file_check(ctx.path, KIND_GAME) != 0;
+    SaveInfo info;
+    return osGetSaveInfo(gSettings.save_slot, info);
 }
 
 bool osSaveGame()
 {
     save_dir_ctx ctx;
-    return gSaveGame.dataSize <= sizeof(gSaveData) && get_save_path(&ctx, "OPENLARA.SAV") &&
+
+    s_saves_known &= ~(1u << gSettings.save_slot);
+    return gSaveGame.dataSize <= sizeof(gSaveData) && get_save_path(&ctx, k_save_names[gSettings.save_slot]) &&
            save_file_write(ctx.path, KIND_GAME, &gSaveGame, sizeof(gSaveGame),
                            gSaveData, gSaveGame.dataSize);
 }
@@ -439,7 +450,27 @@ static bool read_game(const char *path, uint32_t kind)
 bool osLoadGame()
 {
     save_dir_ctx ctx;
-    return get_save_path(&ctx, "OPENLARA.SAV") && read_game(ctx.path, KIND_GAME);
+    return get_save_path(&ctx, k_save_names[gSettings.save_slot]) && read_game(ctx.path, KIND_GAME);
+}
+
+bool osGetSaveInfo(int32 slot, SaveInfo &info)
+{
+    if (!(s_saves_known & (1u << slot))) {
+        save_dir_ctx ctx;
+        SaveGame save;
+
+        s_saves[slot].level = -1;
+        gSaveGame.dataSize = 0; /* gSaveData is used here */
+        if (get_save_path(&ctx, k_save_names[slot]) &&
+            save_file_read(ctx.path, KIND_GAME, &save, sizeof(save), gSaveData, sizeof(gSaveData)) &&
+            level_is_valid(save.level)) {
+            s_saves[slot].level = save.level;
+            s_saves[slot].time = (int32)save.time;
+        }
+        s_saves_known |= 1u << slot;
+    }
+    info = s_saves[slot];
+    return info.level >= 0;
 }
 
 bool gnw_read_state(const char *path)
