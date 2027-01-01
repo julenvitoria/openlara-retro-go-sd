@@ -22,7 +22,23 @@ todavía entero.
    ```
 
    Si está la carpeta `FMV` y tienes `ffmpeg`, prepara también los vídeos.
-3. Copia lo que haya en `sd_assets/openlara/` a `/homebrews/openlara/` en la tarjeta.
+   Los créditos y las demostraciones salen de la misma carpeta `DATA`:
+
+   ```bash
+   python3 scripts/credits_to_scr.py /ruta/a/TR1_PC/DATA -o sd_assets/openlara
+   python3 scripts/phd_to_demo.py /ruta/a/TR1_PC/DATA sd_assets/openlara
+   ```
+3. Copia lo que haya en `sd_assets/openlara/` a `/homebrews/openlara/` en la tarjeta:
+
+   | Archivo | Qué es | |
+   |---------|--------|---|
+   | `*.PKD` | Los niveles | hace falta |
+   | `TITLE.SCR` | El fondo del título | opcional |
+   | `TRACKS.AD4` | La música de la demo de OpenLara | opcional |
+   | `*.AVI` | Los vídeos | opcional |
+   | `END.SCR` y de `CRED0.SCR` a `CRED3.SCR` | Las imágenes de los créditos | opcional |
+   | `LEVEL2.DEM` y `LEVEL3A.DEM` | Las demostraciones del título | opcional |
+
 4. Abre OpenLara en la lista de homebrew. Se recomienda Retro-Go SD 2.0.0 o posterior.
 
 ## Botones
@@ -71,6 +87,8 @@ Pulsa GAME primero y después A o B.
   nivel elegido en la lista empieza con lo normal para él.
 - El resumen al acabar cada nivel, y los créditos al terminar el juego.
 - Los mutantes y los centauros revientan en trozos.
+- La imagen es de 320x240, todos los puntos de la pantalla, y no de 240x160 estirada
+  (`make HIRES=0` compila la antigua).
 - Volumen de la música y de los efectos por separado.
 - Las demostraciones grabadas, si nadie toca el título durante un rato.
 - Las voces de los jefes, el sonido de ambiente de los niveles y el de las cuatro
@@ -80,10 +98,9 @@ Pulsa GAME primero y después A o B.
 
 Falta, comparado con el juego original de PC:
 
-- La imagen a 320x240: se puede compilar así (`make HIRES=1`). En la consola va de 28 a
-  30 imágenes por segundo en los niveles probados; faltan por probar ahí los vídeos y
-  guardar.
 - Elegir los botones.
+
+No hay multijugador.
 
 ## Créditos
 

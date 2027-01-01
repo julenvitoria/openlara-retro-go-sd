@@ -15,9 +15,19 @@ start to end yet.
 ## Install
 
 1. Copy `OpenLara.bin` from the releases to `/homebrews/` on the SD card.
-2. Prepare the levels from your own PC version of the game, see
+2. Prepare the files of the game from your own PC version, see
    [below](#converting-your-own-psxphd-later), and copy them to
-   `/homebrews/openlara/`.
+   `/homebrews/openlara/`:
+
+   | File | What it is | |
+   |------|------------|---|
+   | `*.PKD` | The levels | needed |
+   | `TITLE.SCR` | Background of the title | optional |
+   | `TRACKS.AD4` | Music of the demo of OpenLara | optional |
+   | `*.AVI` | Videos | optional |
+   | `END.SCR`, `CRED0.SCR`..`CRED3.SCR` | Pictures of the credits | optional |
+   | `LEVEL2.DEM`, `LEVEL3A.DEM` | Recorded demos of the title | optional |
+
 3. Start OpenLara from the homebrew list. Retro-Go SD 2.0.0 or newer is
    recommended.
 
@@ -49,6 +59,8 @@ start to end yet.
   chosen in the list starts with what is usual for it.
 - The statistics at the end of each level, and the credits at the end of the game.
 - Mutants and centaurs burst in pieces.
+- The image is 320x240, all the dots of the screen, and not 240x160 stretched
+  (`make HIRES=0` builds the old one).
 - Separate volumes for the music and the effects.
 - The recorded demos, if nobody touches the title for a while.
 - The voices of the bosses, the ambient sound of the levels and the sound of the four
@@ -57,10 +69,9 @@ start to end yet.
 
 Still missing, compared with the original PC game:
 
-- Native 320x240: there is an option to build it (`make HIRES=1`). On the console it
-  runs at 28 to 30 frames per second in the levels tried; videos and saving are not
-  tested there yet.
 - Choosing the buttons.
+
+There is no multiplayer.
 
 ## Requirements
 
@@ -170,7 +181,7 @@ python3 scripts/rpl_to_avi.py /path/to/FMV -o sd_assets/openlara/fmv --clips-onl
 | LEVEL10A | CANYON |
 | LEVEL10B | PYRAMID |
 | CUT4 | PRISON |
-| EGYPT | END |
+| End of LEVEL10C | END |
 
 During playback: **A** skips the cutscene. **PAUSE/SET** opens the normal
 Retro-Go game menu (no video transport OSD).

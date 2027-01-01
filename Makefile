@@ -62,7 +62,8 @@ CORE_C_DEFS := \
 -DPROJECT_KIND_HOMEBREW=1 \
 -D__GNW__=1
 
-# The 3D in 320x240 and not in 240x160: make HIRES=1 BUILD_DIR=build/hires
+# The 3D in 320x240. In 240x160, like the first versions: make HIRES=0 BUILD_DIR=build/lowres
+HIRES ?= 1
 ifeq ($(HIRES),1)
 CORE_C_DEFS += -DGNW_HIRES=1
 endif
