@@ -26,7 +26,11 @@ static bool gnw_save_state(const char *path)
         return ok && gnw_write_state(path);
     }
 
-    if (gnw_loading_id != LVL_MAX)
+    bool demo = gDemoActive || gDemoStart; /* nothing of it is his, he is in the title */
+
+    if (demo)
+        id = LVL_TR1_TITLE;
+    else if (gnw_loading_id != LVL_MAX)
         id = gnw_loading_id;
     else if (gNextLevel == LVL_LOAD) {
         if (!osLoadGame())
@@ -46,7 +50,10 @@ static bool gnw_save_state(const char *path)
         gSaveGame.version = SAVEGAME_VER;
         gSaveGame.level = id;
         gSaveGame.dataSize = 0;
-        inventory.getSlots(gSaveGame.invSlots);
+        if (demo)
+            memcpy(gSaveGame.invSlots, gDemoSlots, sizeof(gDemoSlots));
+        else
+            inventory.getSlots(gSaveGame.invSlots);
         gSaveGame.invSlots[STATE_ENTER] = enter;
     }
 
@@ -76,6 +83,7 @@ static void gnw_apply_state(void)
     if (!s_state_path[0])
         return;
 
+    demoReset();
     bool ok = gnw_read_state(s_state_path);
     s_state_path[0] = 0;
     if (!ok)

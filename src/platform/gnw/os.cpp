@@ -386,6 +386,37 @@ const void *osLoadLevel(LevelID id)
     return s_level_blob;
 }
 
+/* The recorded demo of a level, LEVEL2.DEM: it was inside the original file of the level. */
+struct demo_load_ctx {
+    void *data;
+    size_t max;
+    size_t size;
+};
+
+static bool demo_load_cb(const char *path, void *vctx)
+{
+    demo_load_ctx *ctx = (demo_load_ctx *)vctx;
+    FILE *f = fopen(path, "rb");
+
+    if (!f)
+        return false;
+    wdog_refresh();
+    ctx->size = fread(ctx->data, 1, ctx->max, f);
+    fclose(f);
+    return true;
+}
+
+int32 osLoadDemo(LevelID id, void *data, int32 maxSize)
+{
+    demo_load_ctx ctx = { data, (size_t)maxSize, 0 };
+    const char *name = (const char *)gLevelInfo[id].data;
+
+    if (!name || !gnw_pkd_exists(name) ||
+        !gnw_foreach_asset_path(name, "DEM", demo_load_cb, &ctx))
+        return 0;
+    return (int32)ctx.size;
+}
+
 /* ---- Saved games: the passport, the options and the Retro-Go menu ---------- */
 
 #define KIND_SETTINGS (0x100u + SETTINGS_VER)
