@@ -23,7 +23,7 @@ start to end yet.
    |------|------------|---|
    | `*.PKD` | The levels | needed |
    | `TITLE.SCR` | Background of the title | optional |
-   | `TRACKS.AD4` | Music of the demo of OpenLara | optional |
+   | `TRACKS.AD4` | Music of the demo of OpenLara, and the voices if you [add them](#converting-your-own-psxphd-later) | optional |
    | `*.AVI` | Videos | optional |
    | `END.SCR`, `CRED0.SCR`..`CRED3.SCR` | Pictures of the credits | optional |
    | `LEVEL2.DEM`, `LEVEL3A.DEM` | Recorded demos of the title | optional |

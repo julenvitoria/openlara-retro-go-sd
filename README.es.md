@@ -34,7 +34,7 @@ todavía entero.
    |---------|--------|---|
    | `*.PKD` | Los niveles | hace falta |
    | `TITLE.SCR` | El fondo del título | opcional |
-   | `TRACKS.AD4` | La música de la demo de OpenLara | opcional |
+   | `TRACKS.AD4` | La música de la demo de OpenLara, y las voces si las añades (`music_to_ad4.py`) | opcional |
    | `*.AVI` | Los vídeos | opcional |
    | `END.SCR` y de `CRED0.SCR` a `CRED3.SCR` | Las imágenes de los créditos | opcional |
    | `LEVEL2.DEM` y `LEVEL3A.DEM` | Las demostraciones del título | opcional |
