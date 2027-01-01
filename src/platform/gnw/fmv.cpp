@@ -50,7 +50,6 @@ static const char *fmv_clip_for_level(LevelID id)
     case LVL_TR1_10A:    return "CANYON";
     case LVL_TR1_10B:    return "PYRAMID";
     case LVL_TR1_CUT_4:  return "PRISON";
-    case LVL_TR1_EGYPT:  return "END";
     default:             return NULL;
     }
 }
@@ -158,6 +157,8 @@ extern "C" void gnw_play_fmv_for_level(int level_id, bool skip)
     if (id == LVL_TR1_TITLE) {
         if (prev == LVL_MAX)
             fmv_title_boot();
+        else if (gEndGame == LVL_TR1_10C)
+            gnw_play_fmv("END");
         return;
     }
 

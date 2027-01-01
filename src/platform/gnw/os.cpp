@@ -203,13 +203,19 @@ static bool flash_load_cb(const char *path, void *vctx)
     return true;
 }
 
+static uint32_t s_scr_size;
+
 /*
  * TITLE.SCR (MODE4 framebuffer, 38 KiB) lives in the memory of the videos: none
  * is played in the title. It is read again from the SD card after a video.
  */
+#ifdef HOST_BUILD
+static uint8_t host_scr[512 + FRAME_WIDTH * FRAME_HEIGHT];
+#endif
+
 static bool title_scr_load_cb(const char *path, void *vctx)
 {
-    const uint32_t size = FRAME_WIDTH * FRAME_HEIGHT;
+    const uint32_t size = s_scr_size;
     uint8_t *ram = (uint8_t *)vctx;
     FILE *f = fopen(path, "rb");
     bool ok;
@@ -277,16 +283,31 @@ const void *osLoadScreen(LevelID id)
         return s_title_scr;
 
 #ifdef HOST_BUILD
-    static uint8_t host_scr[FRAME_WIDTH * FRAME_HEIGHT];
     ram = host_scr;
 #else
     ram = video_scratch_acquire() ? g_scratch : NULL;
 #endif
+    s_scr_size = FRAME_WIDTH * FRAME_HEIGHT;
     if (ram && gnw_foreach_asset_path("TITLE", "SCR", title_scr_load_cb, ram))
         s_title_scr = ram;
     else
         printf("openlara: missing TITLE.SCR — title bg will be noise\n");
     return s_title_scr;
+}
+
+/* A picture of the credits, in the same memory: 256 colours (RGB555) and the pixels. */
+const void *osLoadPicture(const char *name)
+{
+    uint8_t *ram;
+
+    s_title_scr = NULL;
+#ifdef HOST_BUILD
+    ram = host_scr;
+#else
+    ram = video_scratch_acquire() ? g_scratch : NULL;
+#endif
+    s_scr_size = 512 + FRAME_WIDTH * FRAME_HEIGHT;
+    return ram && gnw_foreach_asset_path(name, "SCR", title_scr_load_cb, ram) ? ram : NULL;
 }
 
 const void *osLoadLevel(LevelID id)

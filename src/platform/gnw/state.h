@@ -83,6 +83,7 @@ static void gnw_apply_state(void)
 
     inventory.state = INV_STATE_NONE;
     gNextLevel = LVL_MAX;
+    endReset();
 
     if (gSaveGame.dataSize) {
         gameRestore();
