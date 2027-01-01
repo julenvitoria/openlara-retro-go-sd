@@ -1,4 +1,6 @@
-# CLAUDE.md — Porting an emulator core (Retro-Go SD)
+# Porting an emulator core (Retro-Go SD)
+
+This guide was written by sylverb; it comes from [sylverb/openlara-retro-go-sd](https://github.com/sylverb/openlara-retro-go-sd).
 
 This repository is a **single-project** template for a Game & Watch
 **dynamic core** or a **GWHB homebrew**: a freestanding Cortex-M7 binary
